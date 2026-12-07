@@ -78,6 +78,7 @@ export class VCP {
   transactionManager = new TransactionManager();
 
   private acceptNextRemoteStartWithoutTransaction = false;
+  private rejectNextRemoteStart = false;
 
   constructor(private vcpOptions: VCPOptions) {
     this.messageHandler = resolveMessageHandler(vcpOptions.ocppVersion);
@@ -120,11 +121,33 @@ export class VCP {
         this.acceptNextRemoteStartWithoutTransaction = false;
         return c.text("OK");
       });
+      adminApi.post("/remote-start/reject", (c) => {
+        this.rejectNextRemoteStart = true;
+        logger.info("The next remote start will be rejected");
+        return c.text("OK");
+      });
+      adminApi.delete("/remote-start/reject", (c) => {
+        logger.info(
+          `Remote start rejection disarmed (was ${this.rejectNextRemoteStart ? "armed" : "not armed"})`,
+        );
+        this.rejectNextRemoteStart = false;
+        return c.text("OK");
+      });
       this.adminServer = serve({
         fetch: adminApi.fetch,
         port: vcpOptions.adminPort,
       });
     }
+  }
+
+  /**
+   * True once after the admin API armed it: the caller answers the remote start `Rejected`, as a station that
+   * refuses it for a reason of its own (e.g. a fault or a local lock).
+   */
+  takeRemoteStartRejection(): boolean {
+    const armed = this.rejectNextRemoteStart;
+    this.rejectNextRemoteStart = false;
+    return armed;
   }
 
   /**

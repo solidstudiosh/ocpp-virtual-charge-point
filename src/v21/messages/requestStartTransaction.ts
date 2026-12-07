@@ -50,6 +50,14 @@ class RequestStartTransactionOcppIncoming extends OcppIncoming<
       return;
     }
 
+    if (vcp.takeRemoteStartRejection()) {
+      logger.info(
+        `RequestStartTransaction rejected on EVSE ${transactionEvseId} as armed through the admin API`,
+      );
+      vcp.respond(this.response(call, { status: "Rejected" }));
+      return;
+    }
+
     if (vcp.takeRemoteStartWithoutTransaction()) {
       logger.info(
         `RequestStartTransaction accepted on EVSE ${transactionEvseId} without starting a transaction`,

@@ -55,6 +55,13 @@ class RemoteStartTransactionOcppMessage extends OcppIncoming<
       vcp.respond(this.response(call, { status: "Rejected" }));
       return;
     }
+    if (vcp.takeRemoteStartRejection()) {
+      logger.info(
+        `RemoteStartTransaction rejected on connector ${call.payload.connectorId} as armed through the admin API`,
+      );
+      vcp.respond(this.response(call, { status: "Rejected" }));
+      return;
+    }
     vcp.respond(this.response(call, { status: "Accepted" }));
     if (vcp.takeRemoteStartWithoutTransaction()) {
       logger.info(

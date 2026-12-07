@@ -227,6 +227,20 @@ The next `RemoteStartTransaction` (1.6) or `RequestStartTransaction` (2.0.1, 2.1
 `StartTransaction` / `TransactionEvent` follows and the connector stays free. Only that one request is affected;
 later ones start transactions as usual. A request the VCP would reject anyway is still rejected and leaves it armed.
 
+### Rejecting a remote start
+
+To test how a CSMS handles a station that refuses a remote start, arm a rejection through the admin port:
+
+```bash
+curl -XPOST localhost:9999/remote-start/reject    # arm
+curl -XDELETE localhost:9999/remote-start/reject  # disarm, if it was not used
+```
+
+The next `RemoteStartTransaction` (1.6) or `RequestStartTransaction` (2.0.1, 2.1) is answered `Rejected` and no
+transaction starts. Only that one request is affected; later ones are answered as usual. It wins over "accept without
+a transaction" when both are armed (the other stays armed). A request the VCP would reject anyway (connector busy,
+no connector id) is rejected and leaves it armed. OCPP 1.2 is not covered.
+
 ---
 
 ## Contributing

@@ -31,6 +31,7 @@ const fakeVcp = () => {
   };
   const vcp = {
     transactionManager,
+    takeRemoteStartRejection: () => false,
     takeRemoteStartWithoutTransaction: () => false,
     respond: () => {},
     send: (call: OcppCall) => sent.push(call),

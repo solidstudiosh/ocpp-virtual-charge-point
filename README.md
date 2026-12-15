@@ -241,6 +241,22 @@ transaction starts. Only that one request is affected; later ones are answered a
 a transaction" when both are armed (the other stays armed). A request the VCP would reject anyway (connector busy,
 no connector id) is rejected and leaves it armed. OCPP 1.2 is not covered.
 
+### Ignoring a remote stop
+
+To test how a CSMS and its apps handle a station that accepts a remote stop but is slow to end the transaction,
+arm it through the admin port:
+
+```bash
+curl -XPOST localhost:9999/remote-stop/ignore    # arm
+curl -XDELETE localhost:9999/remote-stop/ignore  # disarm, if it was not used
+```
+
+The next `RemoteStopTransaction` (1.6) or `RequestStopTransaction` (2.0.1, 2.1) is answered `Accepted`, but no
+`StopTransaction` / `TransactionEvent` (Ended) follows and the transaction keeps running. End it later through
+`/execute` (e.g. `StopTransaction` with its `transactionId` on 1.6). Only that one request is affected; later ones
+stop transactions as usual. A request for an unknown transaction is still rejected and leaves it armed. OCPP 1.2 is
+not covered.
+
 ---
 
 ## Contributing

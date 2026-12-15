@@ -79,6 +79,7 @@ export class VCP {
 
   private acceptNextRemoteStartWithoutTransaction = false;
   private rejectNextRemoteStart = false;
+  private ignoreNextRemoteStop = false;
 
   constructor(private vcpOptions: VCPOptions) {
     this.messageHandler = resolveMessageHandler(vcpOptions.ocppVersion);
@@ -133,6 +134,20 @@ export class VCP {
         this.rejectNextRemoteStart = false;
         return c.text("OK");
       });
+      adminApi.post("/remote-stop/ignore", (c) => {
+        this.ignoreNextRemoteStop = true;
+        logger.info(
+          "The next remote stop will be accepted without stopping the transaction",
+        );
+        return c.text("OK");
+      });
+      adminApi.delete("/remote-stop/ignore", (c) => {
+        logger.info(
+          `Remote stop ignore disarmed (was ${this.ignoreNextRemoteStop ? "armed" : "not armed"})`,
+        );
+        this.ignoreNextRemoteStop = false;
+        return c.text("OK");
+      });
       this.adminServer = serve({
         fetch: adminApi.fetch,
         port: vcpOptions.adminPort,
@@ -147,6 +162,16 @@ export class VCP {
   takeRemoteStartRejection(): boolean {
     const armed = this.rejectNextRemoteStart;
     this.rejectNextRemoteStart = false;
+    return armed;
+  }
+
+  /**
+   * True once after the admin API armed it: the caller accepts the remote stop but keeps the transaction running,
+   * like a station that is slow to end it; the transaction is then ended by a later StopTransaction / TransactionEvent.
+   */
+  takeRemoteStopIgnore(): boolean {
+    const armed = this.ignoreNextRemoteStop;
+    this.ignoreNextRemoteStop = false;
     return armed;
   }
 

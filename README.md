@@ -143,6 +143,19 @@ WS_URL=ws://localhost:3000 CP_ID=vcp_16_test npm run start:auto-restart index_16
 # ...
 ```
 
+### Advanced stress test (OCPP 1.6)
+
+`index_16_stress_advanced.ts` runs many stations at once (default 50 pools x 4 stations, ids `CS_1_1` .. `CS_50_4`),
+each with one charging session. Stations ramp up one by one: the next connects only after the previous one's
+StartTransaction is accepted, fails or times out. Each session sends MeterValues, stops after `SESSION_DURATION_MS`,
+and survives disconnects (reconnect with backoff, re-boot, resume or send the pending Stop). Ctrl+C stops all
+running sessions, staggered. At the end it prints a summary and exits with 0 only if every session was stopped.
+
+```bash
+cp stress.env.example .env.stress   # every setting, with comments
+npx tsx index_16_stress_advanced.ts # reads .env.stress; shell variables win, e.g. CP_COUNT=4
+```
+
 ## Example
 
 ```bash

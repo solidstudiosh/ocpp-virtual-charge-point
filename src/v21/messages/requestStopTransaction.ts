@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { generateOCMF, getOCMFPublicKey } from "../../ocmfGenerator";
+import { logger } from "../../logger";
 import { type OcppCall, OcppIncoming } from "../../ocppMessage";
 import type { VCP } from "../../vcp";
 import { StatusInfoTypeSchema } from "./_common";
@@ -41,6 +42,13 @@ class RequestStopTransactionOcppIncoming extends OcppIncoming<
         status: "Accepted",
       }),
     );
+
+    if (vcp.takeRemoteStopIgnore()) {
+      logger.info(
+        `RequestStopTransaction accepted for transaction ${transactionId} without stopping it, as armed through the admin API`,
+      );
+      return;
+    }
 
     const ocmf = generateOCMF({
       startTime: transaction.startedAt,

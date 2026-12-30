@@ -34,6 +34,22 @@ DISABLE_METER_VALUES - set to "true" to stop sending periodic MeterValues for on
 CONNECTORLESS_FLOW_CONNECTOR_ID - connector to use when a RemoteStartTransaction arrives without a connectorId
 CONNECTORS - number of connectors this VCP reports (defaults to 1)
 EVSES - number of EVSEs this VCP reports, 2.0.1 and 2.1 only (defaults to 1)
+EV_SOC_START - battery state of charge (%) of the EV when a transaction starts; turns on SoC in the periodic meter values
+EV_BATTERY_KWH - battery size used to grow the SoC with the energy charged (defaults to 60)
+```
+
+### Battery state of charge
+
+Periodic meter values carry only the energy charged so far. Set `EV_SOC_START` to also send the EV's
+state of charge (`SoC`, `Percent`, location `EV`) with every periodic sample, as a DC charger would.
+It starts at `EV_SOC_START` and grows with the energy charged into a battery of `EV_BATTERY_KWH`,
+stopping at 100%. Without `EV_SOC_START` no SoC is sent, as from most AC chargers.
+
+The VCP charges at about 36 kW, so with the default 60 kWh battery the SoC grows by about 1% a minute;
+a smaller `EV_BATTERY_KWH` makes it climb faster.
+
+```bash
+EV_SOC_START=20 EV_BATTERY_KWH=20 npx tsx index_16.ts
 ```
 
 By default a `RemoteStartTransaction` without a `connectorId` is rejected.

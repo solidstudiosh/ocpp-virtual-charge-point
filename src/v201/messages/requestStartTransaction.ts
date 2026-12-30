@@ -1,5 +1,6 @@
 import { v4 as uuidv4 } from "uuid";
 import { z } from "zod";
+import { stateOfChargePercent } from "../../stateOfCharge";
 import { logger } from "../../logger";
 import { type OcppCall, OcppIncoming } from "../../ocppMessage";
 import type { VCP } from "../../vcp";
@@ -73,6 +74,9 @@ class RequestStartTransactionOcppIncoming extends OcppIncoming<
       evseId: transactionEvseId,
       connectorId: transactionConnectorId,
       meterValuesCallback: async (transactionStatus) => {
+        const stateOfCharge = stateOfChargePercent(
+          transactionStatus.meterValue,
+        );
         vcp.send(
           transactionEventOcppOutgoing.request({
             eventType: "Updated",
@@ -97,6 +101,18 @@ class RequestStartTransactionOcppIncoming extends OcppIncoming<
                       unit: "Wh",
                     },
                   },
+                  ...(stateOfCharge === undefined
+                    ? []
+                    : [
+                        {
+                          value: stateOfCharge,
+                          measurand: "SoC" as const,
+                          location: "EV" as const,
+                          unitOfMeasure: {
+                            unit: "Percent",
+                          },
+                        },
+                      ]),
                 ],
               },
             ],

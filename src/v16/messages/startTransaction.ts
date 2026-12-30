@@ -4,6 +4,7 @@ import {
   type OcppCallResult,
   OcppOutgoing,
 } from "../../ocppMessage";
+import { stateOfChargePercent } from "../../stateOfCharge";
 import { resolveTokenPlaceholder } from "../../tokenPlaceholder";
 import type { VCP } from "../../vcp";
 import { ConnectorIdSchema, IdTagInfoSchema, IdTokenSchema } from "./_common";
@@ -47,6 +48,7 @@ class StartTransactionOcppMessage extends OcppOutgoing<
       idTag: call.payload.idTag,
       connectorId: call.payload.connectorId,
       meterValuesCallback: async (transactionState) => {
+        const stateOfCharge = stateOfChargePercent(transactionState.meterValue);
         vcp.send(
           meterValuesOcppMessage.request({
             connectorId: call.payload.connectorId,
@@ -60,6 +62,16 @@ class StartTransactionOcppMessage extends OcppOutgoing<
                     measurand: "Energy.Active.Import.Register",
                     unit: "kWh",
                   },
+                  ...(stateOfCharge === undefined
+                    ? []
+                    : [
+                        {
+                          value: stateOfCharge.toString(),
+                          measurand: "SoC" as const,
+                          unit: "Percent" as const,
+                          location: "EV" as const,
+                        },
+                      ]),
                 ],
               },
             ],

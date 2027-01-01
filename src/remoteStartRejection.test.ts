@@ -93,7 +93,7 @@ for (const c of cases) {
       await remoteStart();
       assert.deepEqual(answers, ["Rejected"]);
       assert.deepEqual(sent, []);
-      assert.equal(vcp.transactionManager.canStartNewTransaction(1), true);
+      assert.equal(vcp.transactionManager.transactions.size, 0);
 
       await remoteStart();
       assert.deepEqual(answers, ["Rejected", "Accepted"]);

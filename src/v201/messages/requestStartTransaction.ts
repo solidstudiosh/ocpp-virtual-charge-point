@@ -39,9 +39,12 @@ class RequestStartTransactionOcppIncoming extends OcppIncoming<
     const transactionEvseId = call.payload.evseId ?? 1;
     const transactionConnectorId = 1;
 
-    // Check if a transaction is already running on this connector
+    // Check if a transaction is already running on this connector of the EVSE
     if (
-      !vcp.transactionManager.canStartNewTransaction(transactionConnectorId)
+      !vcp.transactionManager.canStartNewTransaction(
+        transactionConnectorId,
+        transactionEvseId,
+      )
     ) {
       vcp.respond(
         this.response(call, {

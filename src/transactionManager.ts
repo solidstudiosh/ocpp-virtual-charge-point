@@ -32,9 +32,15 @@ export class TransactionManager {
     TransactionState & { meterValuesTimer?: ReturnType<typeof setInterval> }
   > = new Map();
 
-  canStartNewTransaction(connectorId: number) {
+  /**
+   * Connector ids are only unique within an EVSE, so 2.0.1 and 2.1 pass the
+   * evseId too. Versions without EVSEs leave it out.
+   */
+  canStartNewTransaction(connectorId: number, evseId?: number) {
     return !Array.from(this.transactions.values()).some(
-      (transaction) => transaction.connectorId === connectorId,
+      (transaction) =>
+        transaction.connectorId === connectorId &&
+        transaction.evseId === evseId,
     );
   }
 
